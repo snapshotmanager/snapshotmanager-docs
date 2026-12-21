@@ -1,16 +1,24 @@
-{% set meta = [] %}
+{# Tera 2 removed the `concat` filter, so the meta line is accumulated as a
+   string rather than as an array joined at the end. #}
+{% set meta_page = meta_page | default(value=page) %}
+{% set sep = "&nbsp;·&nbsp;" %}
 
-{% set formatted_date_long = page.date | date(format="%Y-%m-%d %H:%M:%S %z") %}
-{% set formatted_date_short = page.date | date(format=config.extra.cela.date_format) %}
-{% set meta = meta | concat(with='<span title="' ~ formatted_date_long ~ '">' ~ formatted_date_short ~ '</span>') %}
+{% set formatted_date_long = meta_page.date | date(format="%Y-%m-%d %H:%M:%S %z") %}
+{% set formatted_date_short = meta_page.date | date(format=config.extra.cela.date_format) %}
+{% set meta = '<span title="' ~ formatted_date_long ~ '">' ~ formatted_date_short ~ '</span>' %}
 
 {% if config.extra.cela.show_reading_time and config.extra.cela.show_reading_time == true %}
-{% set meta = meta | concat(with=page.reading_time ~ " min") %}
+{% set meta = meta ~ sep ~ meta_page.reading_time ~ " min" %}
 {% endif %}
 
 {% if config.extra.cela.show_word_count and config.extra.cela.show_word_count == true %}
-{% set meta = meta | concat(with=page.word_count ~ " words") %}
+{% set meta = meta ~ sep ~ meta_page.word_count ~ " words" %}
 {% endif %}
 
-{% set meta = meta | concat(with=page.author | default(value=config.author)) %}
-{{ meta | join(sep="&nbsp;·&nbsp;") | safe }}
+{# Only append the author when one is actually set, otherwise the line ends in a
+   dangling separator (as it did before this fix). #}
+{% set author = meta_page.author | default(value=config.author) | default(value="") %}
+{% if author %}
+{% set meta = meta ~ sep ~ author %}
+{% endif %}
+{{ meta | safe }}

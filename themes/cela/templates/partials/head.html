@@ -1,8 +1,23 @@
+{# Tera 2 treats undefined variables as hard errors rather than as falsy, so the
+   context-dependent objects are defaulted to empty maps up front. A `set` inside
+   an included template does not leak back into the including scope, so this is
+   local to this partial. #}
+{% set page = page | default(value={}) %}
+{% set section = section | default(value={}) %}
+{% set term = term | default(value={}) %}
+{% set taxonomy = taxonomy | default(value={}) %}
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta name="robots" content="index, follow">
-<title>{% if page.title %}{{ page.title }}{% elif section.title %}{{ section.title }}{% else %}{{ config.title }}{% endif %}</title>
+{# Set default titles for tags and categories as fallbacks of i18n support #}
+{% set nav_tags_title = "Tags" %}
+{% set nav_categories_title = "Categories" %}
+{% if config.translations %}
+  {% set nav_tags_title = trans(key='nav_tags', lang=lang) %}
+  {% set nav_categories_title = trans(key='nav_categories', lang=lang) %}
+{% endif %}
+<title>{% if page.title %}{{ page.title }}{% elif section.title %}{{ section.title }}{% elif term is defined and term.name %}{{ term.name }}{% elif taxonomy is defined and taxonomy.name == "tags" %}{{ nav_tags_title }}{% elif taxonomy is defined and taxonomy.name == "categories" %}{{ nav_categories_title }}{% else %}{{ config.title }}{% endif %}</title>
 
 
 {# Only for post page #}
@@ -40,19 +55,16 @@
   <link rel="canonical" href="{{ page.extra.canonical }}">
 {% elif section and section.extra and section.extra.canonical %}
   <link rel="canonical" href="{{ section.extra.canonical }}">
-{% elif page and page.path %}
-  {% set canonical_url = config.base_url ~ '/' ~ page.path %}
-  <link rel="canonical" href="{{ canonical_url }}">
-{% elif section and section.path %}
-  {% set canonical_url = config.base_url ~ '/' ~ section.path %}
-  <link rel="canonical" href="{{ canonical_url }}">
+{% elif page and page.permalink %}
+  <link rel="canonical" href="{{ page.permalink }}">
+{% elif section and section.permalink %}
+  <link rel="canonical" href="{{ section.permalink }}">
 {% else %}
   <link rel="canonical" href="{{ current_url | default(value=config.base_url) }}">
 {% endif %}
 
-<link rel="stylesheet" href="{{ get_url(path='css/theme-vars.css') }}">
-<link rel="stylesheet" href="{{ get_url(path='css/theme-base.css') }}">
-<link rel="stylesheet" href="{{ get_url(path='css/theme-common.css') }}">
+<link rel="stylesheet" href="{{ get_url(path='css/theme-runtime.css') }}">
+<link rel="stylesheet" href="{{ get_url(path='css/theme.css') }}">
 <link rel="icon" href="{{ get_url(path=(config.extra.cela.favicon | default(value='favicon.ico'))) }}">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ get_url(path=(config.extra.cela.favicon16x16 | default(value='favicon-16x16.png'))) }}">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ get_url(path=(config.extra.cela.favicon32x32 | default(value='favicon-32x32.png'))) }}">
@@ -62,7 +74,7 @@
 
 {% if config.generate_feeds %}
 {% for feed_filename in config.feed_filenames %}
-<link rel="alternate" type={% if feed_filename == "atom.xml" %}"application/atom+xml"{% else %}"application/rss+xml"{% endif %} title="RSS" href="{{ get_url(path=feed_filename) | safe }}">
+<link rel="alternate" type={% if feed_filename == "atom.xml" %}"application/atom+xml"{% else %}"application/rss+xml"{% endif %} title="RSS" href="{{ get_url(path=feed_filename, lang=lang) | safe }}">
 {% endfor %}
 {% endif %}
 
@@ -77,19 +89,26 @@
     <style>
         @media (prefers-color-scheme: dark) {
             :root {
-                --theme: rgb(30, 32, 48);           /* macchiato-mantle */
-                --entry: rgb(36, 39, 58);           /* macchiato-base  */
-                --primary: rgb(202, 211, 245);      /* macchiato-text */
-                --secondary: rgb(184,192, 224);     /* macchiato-subtext1 */
-                --tertiary: rgb(54, 58, 79);        /* macchiato-surface0 */
-                --content: rgb(165, 173, 203);      /* macchiato-subtext0 */
-                --hljs-bg: rgb(24, 25, 38);         /* macchiato-crust */
-                --code-bg: rgb(24, 25, 38);         /* macchiato-crust */
-                --border: rgb(30, 32, 48);          /* macchiato-mantle */
+                --theme-bg: rgb(24, 25, 38);
+                --surface-bg: rgb(36, 39, 58);
+                --surface-muted: rgb(54, 58, 79);
+                --surface-strong: rgb(68, 71, 90);
+                --text-main: rgb(202, 211, 245);
+                --text-muted: rgb(165, 173, 203);
+                --content-text: rgb(184, 192, 224);
+                --highlight-bg: rgb(54, 58, 79);
+                --code-bg: rgb(30, 32, 48);
+                --border-color: rgb(68, 71, 90);
+                --accent-color: rgb(138, 173, 244);
+                --accent-strong: rgb(125, 196, 228);
+                --accent-soft: rgba(138, 173, 244, 0.18);
+                --focus-ring: rgba(138, 173, 244, 0.32);
+                --overlay-backdrop: rgba(17, 17, 27, 0.72);
+                --hero-glow: radial-gradient(circle at top, rgba(138, 173, 244, 0.18), transparent 55%);
             }
 
             .list {
-                background: var(--theme);
+                background: var(--theme-bg);
             }
 
             .list:not(.dark)::-webkit-scrollbar-track {
@@ -97,7 +116,7 @@
             }
 
             .list:not(.dark)::-webkit-scrollbar-thumb {
-                border-color: var(--theme);
+                border-color: var(--theme-bg);
             }
         }
 
