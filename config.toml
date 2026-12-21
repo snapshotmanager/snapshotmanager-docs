@@ -112,6 +112,10 @@ favicon = "snapm-favicon.ico"
 favicon16x16 = "snapm-favicon-16x16.png"
 favicon32x32 = "snapm-favicon-32x32.png"
 header_title = "Snapshot Manager"
+# Rendered in the site header by partials/common/site_header.html. This
+# replaces the old templates/partials/home/home_header.html override, which
+# was a stale copy of the theme's header and hardcoded an absolute URL.
+header_logo = "svg/snapm-logo-vector-small.svg"
 icon = "svg/snapm-logo-vector.svg"
 icon_dark = "svg/snapm-logo-vector.svg"
 
