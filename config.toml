@@ -64,10 +64,6 @@ taxonomies = [
 build_search_index = true
 
 [markdown]
-# Whether to do syntax highlighting
-# Theme can be customised by setting the `highlight_theme` variable to a theme supported by Zola
-highlight_code = true
-
 # When set to "true", emoji aliases translated to their corresponding
 # Unicode emoji equivalent in the rendered Markdown files. (e.g.: :smile: => 😄)
 render_emoji = true
@@ -80,6 +76,15 @@ smart_punctuation = false
 # Default to open
 # Reference [Github Docs](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes)
 bottom_footnotes = true
+
+# Syntax highlighting. Zola 0.22 replaced Syntect with Giallo: the old
+# `highlight_code` / `highlight_theme` keys are gone, and the Syntect themes
+# went with them. The site previously rendered with `base16-ocean-dark`
+# (#2b303b / #c0c5ce), which Giallo does not ship; `nord` (#2E3440 / #D8DEE9)
+# is the closest of the bundled themes.
+# Run `zola build` after changing this -- an unknown name is a build error.
+[markdown.highlighting]
+theme = "nord"
 
 [slugify]
 # default is on
@@ -173,6 +178,15 @@ search_title = "Search"
 # [Cela hint] Cela will use this for search page description (default is "Find posts by title or body content" if not set)
 search_description = "Find posts by title or body content"
 
+# Highlight card borders on hover (newer Cela option).
+card_hover_border = false
+
+# Cela's optional home-page navigation card. Tera 2 errors on undefined nested
+# fields rather than treating them as falsy, so templates/index.html fails to
+# render unless this table exists. Keep it even while disabled.
+[extra.cela.nav_card]
+enabled = false
+
 [extra.cela.color]
 
 default_theme = "dark"
@@ -185,8 +199,10 @@ remember_choice = true
 title_show = true
 # Title prefix/delimiter before page or section title
 title_prefix = "🌟"
-# The internationalization directory for multi-language support
-i18n_dir = "i18n_dir"
+# NOTE: the old `i18n_dir` key was dropped here -- current Cela reads no such
+# setting. Multi-language sites now use `language_directions`, e.g.
+#   language_directions = { en = "ltr" }
+# which is only needed once [languages.*] sections are added.
 
 # # TODO
 # # Whether to load social icons (default = true)
