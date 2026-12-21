@@ -108,9 +108,16 @@ enable_mathjax = false
 [extra.cela]
 # The template title (shown in home page )
 default_keywords = ["Snapshot", "Snapshot Manager", "Snapshots", "Linux"]
-favicon = "snapm-favicon.ico"
+# NOTE: this used to be "snapm-favicon.ico", which does not exist in static/
+# and 404'd on every page. snapm-favicon.png is the 192x192 icon.
+favicon = "snapm-favicon.png"
 favicon16x16 = "snapm-favicon-16x16.png"
 favicon32x32 = "snapm-favicon-32x32.png"
+# Without this the site inherits Cela's own apple-touch-icon.png.
+apple_touch_icon = "imgs/snapm-logo-462x462.png"
+# Matches the dark (catppuccin-macchiato) page background.
+theme_color = "#1e2030"
+msapplication_TileColor = "#1e2030"
 header_title = "Snapshot Manager"
 # Rendered in the site header by partials/common/site_header.html. This
 # replaces the old templates/partials/home/home_header.html override, which
