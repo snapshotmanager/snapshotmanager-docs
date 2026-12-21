@@ -63,6 +63,12 @@ taxonomies = [
 # Whether to build a search index to be used later on by a JavaScript library
 build_search_index = true
 
+[search]
+# Cela's search.js is written against the Fuse index. Without this Zola emits
+# the elasticlunr index instead, which only works via search.js's fallback path
+# and ships a larger index plus an unused elasticlunr.min.js.
+index_format = "fuse_json"
+
 [markdown]
 # When set to "true", emoji aliases translated to their corresponding
 # Unicode emoji equivalent in the rendered Markdown files. (e.g.: :smile: => 😄)
@@ -85,6 +91,11 @@ bottom_footnotes = true
 # Run `zola build` after changing this -- an unknown name is a build error.
 [markdown.highlighting]
 theme = "nord"
+
+[link_checker]
+# developers.redhat.com answers automated requests with 403, so `zola check`
+# reports these links as broken even though they resolve fine in a browser.
+skip_prefixes = ["https://developers.redhat.com"]
 
 [slugify]
 # default is on
