@@ -1,12 +1,22 @@
 {% extends "index.html" %}
 {% block main %}
+{% set content_dir = config.extra.cela.home_content_dir | default(value = "blog") | trim_start(pat="content/") %}
+{% set posts_section_path = content_dir ~ '/_index.md' %}
+{% set posts_section = false %}
+{% set root_section = get_section(path="_index.md", lang=lang) %}
+{# NOTE: Supports only first-level home_content_dir like "blog"; nested values like "blog/engineering" hide the Posts breadcrumb. See https://github.com/edwardzcn-decade/cela/pull/4 #}
+{% if root_section.subsections is containing(pat=posts_section_path) %}
+{% set posts_section = get_section(path=posts_section_path, lang=lang) %}
+{% endif %}
 <article class="post-single">
   <header class="post-header">
-      <div class="breadcrumbs">
-          <a href="{{ config.base_url }}">Home</a>&nbsp;»&nbsp;
-          <a href="{{ get_url(path='@/blog/_index.md') }}">Posts</a>&nbsp;»&nbsp;
+      <nav class="breadcrumbs" aria-label="breadcrumb">
+          <a href="{{ get_url(path='', lang=lang) }}">Home</a>&nbsp;»&nbsp;
+          {% if posts_section %}
+          <a href="{{ posts_section.permalink }}">Posts</a>&nbsp;»&nbsp;
+          {% endif %}
           <a href="{{ page.permalink }}">{{ page.title }}</a>
-      </div>
+      </nav>
       <h1 class="post-title">{{ page.title }}</h1>
       {% if page.description %}
       <div class="post-description">
@@ -46,10 +56,6 @@
     {% if config.extra.cela.show_post_nav_links | default(value=true) %}
     {% include "partials/post/post_nav_links.html" %}
     {% endif %}
-    {# TODO #}
-    {#- if (and site.Params.ShowShareButtons (ne .Params.disableShare true)) }}
-    {{- partial "share_icons.html" . -}}
-    {{- end #}
   </footer>
 
 </article>

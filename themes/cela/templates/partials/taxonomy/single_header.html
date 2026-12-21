@@ -1,8 +1,13 @@
 <!-- taxonomy header (mostly used in single template) just below the nav bar -->
 <header class="page-header">
   <div class="breadcrumbs">
-      <a href="{{ config.base_url }}">Home</a>&nbsp;»&nbsp;
-      <a href="{{ config.base_url }}/{{ taxonomy.name }}">
+      {# Set default home title as fallbacks of i18n support #}
+      {% set nav_home_title = "Home" %}
+      {% if config.translations %}
+        {% set nav_home_title = trans(key='nav_home', lang=lang) %}
+      {% endif %}
+      <a href="{{ get_url(path='', lang=lang) }}">{{ nav_home_title }}</a>&nbsp;»&nbsp;
+      <a href="{{ get_url(path=taxonomy.name, lang=lang) }}">
         {{- taxonomy_title -}}
         {% if config.extra.cela.show_taxonomies_tail %}
         {% for tail in config.extra.cela.taxonomies_tail %}
